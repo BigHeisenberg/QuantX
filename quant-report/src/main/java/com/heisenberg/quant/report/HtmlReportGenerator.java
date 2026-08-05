@@ -113,8 +113,8 @@ public class HtmlReportGenerator {
                 """.formatted(
                 result.getBtName(),
                 result.getBtName(),
-                result.getStartDate().format(YYYY_MM_DD),
-                result.getEndDate().format(YYYY_MM_DD),
+                result.getStartDate() == null ? "-" : result.getStartDate().format(YYYY_MM_DD),
+                result.getEndDate() == null ? "-" : result.getEndDate().format(YYYY_MM_DD),
                 money(result.getInitialCapital()),
                 result.getAnnualReturn() != null && result.getAnnualReturn().doubleValue() >= 0 ? "up" : "down",
                 pct(result.getAnnualReturn()),

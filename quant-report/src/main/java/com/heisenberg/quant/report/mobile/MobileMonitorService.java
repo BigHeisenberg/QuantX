@@ -24,7 +24,7 @@ public class MobileMonitorService {
 
     private final Map<String, MobileAlert> alerts = new ConcurrentHashMap<>();
     private final Set<String> mutedSymbols = ConcurrentHashMap.newKeySet();
-    private final List<String> pushTargets = new ArrayList<>();
+    private final List<String> pushTargets = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
      * 注册推送目标（用户 token / 手机号 / 邮箱）。

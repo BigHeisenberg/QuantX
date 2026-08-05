@@ -31,22 +31,25 @@ public final class FactorNeutralizer {
 
     /**
      * 对一批同交易日的因子行做中性化。
-     *
-     * @param rows    同一交易日的因子行（多只股票）
-     * @param ctx     行业 + 市值信息
-     * @param mode    中性化模式
-     * @return        新列表（不修改原对象）
      */
     public static List<FactorRow> neutralize(List<FactorRow> rows, Context ctx, Mode mode) {
         if (mode == null || mode == Mode.NONE || rows == null || rows.size() < 5) return rows;
+
+        // BOTH 模式：先构建行业中性化后的 peers 因子表，供 cap 回归使用
+        Map<String, Map<String, Double>> neutralPeerFactors = null;
+        if (mode == Mode.BOTH) {
+            neutralPeerFactors = buildNeutralPeerFactors(rows, ctx);
+        }
+
         List<FactorRow> result = new ArrayList<>(rows.size());
         for (FactorRow r : rows) {
-            result.add(neutralizeOne(r, rows, ctx, mode));
+            result.add(neutralizeOne(r, rows, ctx, mode, neutralPeerFactors));
         }
         return result;
     }
 
-    private static FactorRow neutralizeOne(FactorRow row, List<FactorRow> peers, Context ctx, Mode mode) {
+    private static FactorRow neutralizeOne(FactorRow row, List<FactorRow> peers, Context ctx,
+                                           Mode mode, Map<String, Map<String, Double>> neutralPeerFactors) {
         String sym = row.getSymbol();
         String industry = ctx.industryMap != null ? ctx.industryMap.get(sym) : null;
         BigDecimal cap = ctx.capMap != null ? ctx.capMap.get(sym) : null;
@@ -61,7 +64,7 @@ public final class FactorNeutralizer {
             try {
                 BigDecimal bv = (BigDecimal) f.get(row);
                 if (bv == null) continue;
-                double neu = neutralizeValue(bv.doubleValue(), name, peers, industry, cap, ctx, mode);
+                double neu = neutralizeValue(bv.doubleValue(), name, sym, peers, industry, cap, ctx, mode, neutralPeerFactors);
                 f.set(clone, BigDecimal.valueOf(neu).setScale(6, RoundingMode.HALF_UP));
             } catch (IllegalAccessException ignored) {
             }
@@ -69,11 +72,12 @@ public final class FactorNeutralizer {
         return clone;
     }
 
-    private static double neutralizeValue(double value, String factorName, List<FactorRow> peers,
-                                         String industry, BigDecimal cap, Context ctx, Mode mode) {
+    private static double neutralizeValue(double value, String factorName, String symbol, List<FactorRow> peers,
+                                         String industry, BigDecimal cap, Context ctx, Mode mode,
+                                         Map<String, Map<String, Double>> neutralPeerFactors) {
         double neu = value;
 
-        if (mode == Mode.INDUSTRY || mode == Mode.BOTH) {
+        if (mode == Mode.INDUSTRY) {
             List<Double> sameIndustry = new ArrayList<>();
             for (FactorRow p : peers) {
                 String pInd = ctx.industryMap != null ? ctx.industryMap.get(p.getSymbol()) : null;
@@ -88,15 +92,29 @@ public final class FactorNeutralizer {
             }
         }
 
+        if (mode == Mode.BOTH) {
+            // BOTH 模式：从预构建的行业中性化表中读取当前 symbol 的值（保证量纲一致）
+            if (neutralPeerFactors != null && symbol != null) {
+                Map<String, Double> neuMap = neutralPeerFactors.get(symbol);
+                if (neuMap != null && neuMap.containsKey(factorName)) {
+                    neu = neuMap.get(factorName);
+                }
+            }
+        }
+
         if (mode == Mode.CAP || mode == Mode.BOTH) {
-            neu = regressOutCap(neu, factorName, peers, cap, ctx);
+            neu = regressOutCap(neu, factorName, peers, cap, ctx, mode, neutralPeerFactors);
         }
         return neu;
     }
 
-    /** 从因子中回归掉 log(市值)，取残差。*/
+    /**
+     * 从因子中回归掉 log(市值)，取残差。
+     * @param value 当前因子值（BOTH 模式下已经是行业中性化后的值）
+     */
     private static double regressOutCap(double value, String factorName, List<FactorRow> peers,
-                                        BigDecimal cap, Context ctx) {
+                                        BigDecimal cap, Context ctx, Mode mode,
+                                        Map<String, Map<String, Double>> neutralPeerFactors) {
         if (cap == null || cap.doubleValue() <= 0) return value;
         double[] x = new double[peers.size()];
         double[] y = new double[peers.size()];
@@ -105,13 +123,56 @@ public final class FactorNeutralizer {
             BigDecimal c = ctx.capMap != null ? ctx.capMap.get(p.getSymbol()) : null;
             if (c == null || c.doubleValue() <= 0) continue;
             x[n] = Math.log(c.doubleValue());
-            y[n] = factorValue(p, factorName);
+            // BOTH 模式：读行业中性化后的因子值；CAP 模式：读原始值
+            y[n] = (mode == Mode.BOTH && neutralPeerFactors != null)
+                    ? neutralPeerFactors.getOrDefault(p.getSymbol(), Map.of()).getOrDefault(factorName, factorValue(p, factorName))
+                    : factorValue(p, factorName);
             n++;
         }
         if (n <= 2) return value;
         double[] coeffs = ols(Arrays.copyOf(x, n), Arrays.copyOf(y, n));
         double predicted = coeffs[0] + coeffs[1] * Math.log(cap.doubleValue());
         return value - predicted;
+    }
+
+    /**
+     * 构建行业中性化后的 peers 因子表：Map<symbol, Map<factorName, neutralizedValue>>
+     */
+    private static Map<String, Map<String, Double>> buildNeutralPeerFactors(List<FactorRow> peers, Context ctx) {
+        Map<String, Map<String, Double>> result = new LinkedHashMap<>();
+        // 收集所有因子名
+        List<String> factorNames = new ArrayList<>();
+        for (java.lang.reflect.Field f : FactorRow.class.getDeclaredFields()) {
+            if (f.getType().equals(BigDecimal.class)) {
+                String name = f.getName();
+                if (!"symbol".equals(name) && !"tradeDate".equals(name) && !"close".equals(name)) {
+                    factorNames.add(name);
+                }
+            }
+        }
+        // 按行业分组求均值/标准差
+        Map<String, List<FactorRow>> byIndustry = new LinkedHashMap<>();
+        for (FactorRow p : peers) {
+            String ind = ctx.industryMap != null ? ctx.industryMap.get(p.getSymbol()) : null;
+            byIndustry.computeIfAbsent(ind == null ? "" : ind, k -> new ArrayList<>()).add(p);
+        }
+        // 对每个因子、每个行业计算 z-score
+        for (Map.Entry<String, List<FactorRow>> entry : byIndustry.entrySet()) {
+            List<FactorRow> group = entry.getValue();
+            for (String factorName : factorNames) {
+                List<Double> vals = new ArrayList<>();
+                for (FactorRow p : group) {
+                    vals.add(factorValue(p, factorName));
+                }
+                double mean = vals.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+                double std = std(vals);
+                for (int i = 0; i < group.size(); i++) {
+                    double neu = std == 0 ? 0 : (vals.get(i) - mean) / std;
+                    result.computeIfAbsent(group.get(i).getSymbol(), k -> new HashMap<>()).put(factorName, neu);
+                }
+            }
+        }
+        return result;
     }
 
     private static double factorValue(FactorRow r, String name) {

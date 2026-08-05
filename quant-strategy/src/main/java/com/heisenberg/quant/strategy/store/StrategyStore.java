@@ -21,7 +21,7 @@ public class StrategyStore {
 
     private static final Logger log = LoggerFactory.getLogger(StrategyStore.class);
 
-    private final Map<String, List<StrategyVersion>> strategies = new LinkedHashMap<>();
+    private final Map<String, List<StrategyVersion>> strategies = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * 创建策略版本。

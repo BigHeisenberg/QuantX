@@ -2,10 +2,6 @@ package com.heisenberg.quant.risk;
 
 import com.heisenberg.quant.domain.model.StrategyConfig;
 import com.heisenberg.quant.portfolio.Account;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -15,16 +11,19 @@ import java.util.Map;
 /**
  * 风控：止损 / 止盈 / 移动止盈 / 时间止损 / 仓位上限。
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class RiskManager {
 
     private final StrategyConfig config;
 
     /** 单只最高买入价（用于移动止盈）。*/
     private final Map<String, BigDecimal> highWaterMark = new HashMap<>();
+
+    /**
+     * 构造方法。
+     */
+    public RiskManager(StrategyConfig config) {
+        this.config = config;
+    }
 
     /**
      * 判断是否应该强制卖出（止损 / 移动止盈 / 时间止损）。

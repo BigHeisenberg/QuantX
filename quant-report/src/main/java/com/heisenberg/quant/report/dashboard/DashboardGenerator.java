@@ -37,7 +37,7 @@ public class DashboardGenerator {
         List<FactorMetadata> factors = factorRegistry.listAll();
 
         String names = factors.stream().map(f -> "'" + f.getDisplayName() + "'").reduce((a, b) -> a + "," + b).orElse("");
-        String healthScores = factors.stream().map(f -> String.valueOf(f.getHealthScore())).reduce((a, b) -> a + "," + b).orElse("");
+        String healthScores = factors.stream().map(f -> String.valueOf(f.healthScore())).reduce((a, b) -> a + "," + b).orElse("");
         String icMeans = factors.stream().map(f -> String.format("%.4f", f.getLastIcMean())).reduce((a, b) -> a + "," + b).orElse("");
         String irs = factors.stream().map(f -> String.format("%.4f", f.getLastIr())).reduce((a, b) -> a + "," + b).orElse("");
         String correlations = factors.stream().map(f -> String.format("%.4f", f.getMaxCorrelation())).reduce((a, b) -> a + "," + b).orElse("");
@@ -157,10 +157,10 @@ public class DashboardGenerator {
         for (FactorMetadata f : factors) {
             String badgeClass = f.getStatus() == FactorMetadata.Status.ACTIVE ? "badge-active"
                     : f.getStatus() == FactorMetadata.Status.EXPERIMENTAL ? "badge-experimental" : "badge-deprecated";
-            String healthClass = f.getHealthScore() >= 70 ? "health-high" : f.getHealthScore() >= 50 ? "health-mid" : "health-low";
+            String healthClass = f.healthScore() >= 70 ? "health-high" : f.healthScore() >= 50 ? "health-mid" : "health-low";
             sb.append(String.format("<tr><td>%s</td><td>%s</td><td><span class='badge %s'>%s</span></td><td>%.4f</td><td>%.4f</td><td>%.2f</td><td class='%s'>%d</td></tr>",
                     f.getDisplayName(), f.getCategory(), badgeClass, f.getStatus(),
-                    f.getLastIcMean(), f.getLastIr(), f.getLastTStat(), healthClass, f.getHealthScore()));
+                    f.getLastIcMean(), f.getLastIr(), f.getLastTStat(), healthClass, f.healthScore()));
         }
         return sb.append("</table>").toString();
     }

@@ -1,29 +1,32 @@
 package com.heisenberg.quant.backtest.engine;
 
 import com.heisenberg.quant.common.event.EventBus;
-import com.heisenberg.quant.common.util.DateUtils;
-import com.heisenberg.quant.domain.model.*;
-import com.heisenberg.quant.report.ReportMetrics;
+import com.heisenberg.quant.domain.model.BacktestResult;
+import com.heisenberg.quant.domain.model.DailyBar;
+import com.heisenberg.quant.domain.model.StrategyConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 /**
  * Walk-Forward 滚动窗口过拟合检验引擎。
- *
+ * <p>
  * 流程：
- *  1. 把整个时间轴切成若干个"训练窗 + 验证窗"
- *  2. 每个训练窗内做参数随机搜索，按夏普选最优参数
- *  3. 用最优参数跑紧接的验证窗（OOS），记录 OOS 收益
- *  4. 汇总所有 OOS 窗口：平均年化、胜率、p 值
- *
+ * 1. 把整个时间轴切成若干个"训练窗 + 验证窗"
+ * 2. 每个训练窗内做参数随机搜索，按夏普选最优参数
+ * 3. 用最优参数跑紧接的验证窗（OOS），记录 OOS 收益
+ * 4. 汇总所有 OOS 窗口：平均年化、胜率、p 值
+ * <p>
  * 过拟合判据：
- *  - OOS 平均夏普 >> 0 且 IS/OOS 夏普比接近 1 → 稳健
- *  - OOS 胜率 < 50% → 可能过拟合
+ * - OOS 平均夏普 >> 0 且 IS/OOS 夏普比接近 1 → 稳健
+ * - OOS 胜率 < 50% → 可能过拟合
  */
 public class WalkForwardEngine {
 
@@ -50,10 +53,10 @@ public class WalkForwardEngine {
     /**
      * 运行 walk-forward。
      *
-     * @param symbol       单只股票（也可扩展到多股组合）
-     * @param bars         完整日线（按时间升序）
-     * @param baseConfig   基础策略配置（参数会被覆盖）
-     * @return             含 OOS 指标的结果
+     * @param symbol     单只股票（也可扩展到多股组合）
+     * @param bars       完整日线（按时间升序）
+     * @param baseConfig 基础策略配置（参数会被覆盖）
+     * @return 含 OOS 指标的结果
      */
     public BacktestResult run(String symbol, List<DailyBar> bars, StrategyConfig baseConfig) {
         if (bars.size() < trainDays + testDays) {
@@ -172,7 +175,9 @@ public class WalkForwardEngine {
         return r;
     }
 
-    /** 二项检验 p 值（近似正态）。*/
+    /**
+     * 二项检验 p 值（近似正态）。
+     */
     private double binomialPValue(int n, int k, double p) {
         if (n == 0) return 1;
         double mean = n * p;
@@ -187,7 +192,9 @@ public class WalkForwardEngine {
         return 0.5 * (1 + erf(x / Math.sqrt(2)));
     }
 
-    /** 误差函数近似。*/
+    /**
+     * 误差函数近似。
+     */
     private double erf(double x) {
         double t = 1.0 / (1.0 + 0.3275911 * Math.abs(x));
         double y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
@@ -200,8 +207,13 @@ public class WalkForwardEngine {
 
     private EventBus noopBus() {
         return new EventBus() {
-            @Override public void register(Object listener) {}
-            @Override public void post(com.heisenberg.quant.common.event.Event event) {}
+            @Override
+            public void register(Object listener) {
+            }
+
+            @Override
+            public void post(com.heisenberg.quant.common.event.Event event) {
+            }
         };
     }
 }

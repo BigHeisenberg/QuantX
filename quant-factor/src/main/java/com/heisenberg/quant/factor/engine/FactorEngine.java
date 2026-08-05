@@ -3,7 +3,9 @@ package com.heisenberg.quant.factor.engine;
 import com.heisenberg.quant.domain.model.DailyBar;
 import com.heisenberg.quant.domain.model.FactorRow;
 import com.heisenberg.quant.factor.indicator.TaLib;
-import com.heisenberg.quant.factor.indicator.TaLib.*;
+import com.heisenberg.quant.factor.indicator.TaLib.BollResult;
+import com.heisenberg.quant.factor.indicator.TaLib.KdjResult;
+import com.heisenberg.quant.factor.indicator.TaLib.MacdResult;
 import com.heisenberg.quant.common.util.DateUtils;
 
 import java.math.BigDecimal;

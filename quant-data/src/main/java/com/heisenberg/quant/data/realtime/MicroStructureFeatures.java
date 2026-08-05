@@ -48,23 +48,23 @@ public class MicroStructureFeatures {
         Tick prev = null;
         for (Tick t : ticks) {
             double p = t.getLastPrice() == null ? 0 : t.getLastPrice().doubleValue();
-            long v = t.getVolume() == null ? 0 : t.getVolume();
-            sumPV += p * v;
-            sumV += v;
-            totalVol += v;
+            long vol = t.getVolume() == null ? 0 : t.getVolume();
+            sumPV += p * vol;
+            sumV += vol;
+            totalVol += vol;
 
             // OFI：主动买量 - 主动卖量（用价格变动方向近似）
             if (prev != null) {
                 double dp = p - (prev.getLastPrice() == null ? 0 : prev.getLastPrice().doubleValue());
-                if (dp > 0) ofiAcc += v;
-                else if (dp < 0) ofiAcc -= v;
+                if (dp > 0) ofiAcc += vol;
+                else if (dp < 0) ofiAcc -= vol;
             }
 
             bidVol += v(t.getBidVol1()) + v(t.getBidVol2()) + v(t.getBidVol3());
             askVol += v(t.getAskVol1()) + v(t.getAskVol2()) + v(t.getAskVol3());
 
             double mid = midPrice(t);
-            if (mid > 0) sumSpread += t.getSpread() / mid;
+            if (mid > 0) sumSpread += t.spread() / mid;
 
             prev = t;
         }

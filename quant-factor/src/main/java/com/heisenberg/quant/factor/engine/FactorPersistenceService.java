@@ -45,8 +45,8 @@ public class FactorPersistenceService {
         for (Field f : FactorRow.class.getDeclaredFields()) {
             f.setAccessible(true);
             String name = f.getName();
-            // 跳过元数据字段
-            if ("symbol".equals(name) || "tradeDate".equals(name)) continue;
+            // 跳过元数据字段和价格代理字段
+            if ("symbol".equals(name) || "tradeDate".equals(name) || "close".equals(name)) continue;
             try {
                 Object val = f.get(r);
                 if (val instanceof BigDecimal bv) {

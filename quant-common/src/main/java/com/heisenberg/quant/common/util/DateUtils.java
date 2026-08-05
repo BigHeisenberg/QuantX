@@ -21,6 +21,6 @@ public final class DateUtils {
     }
 
     public static String yyyymmdd(LocalDate d) {
-        return d.format(YYYYMMDD);
+        return d == null ? null : d.format(YYYYMMDD);
     }
 }

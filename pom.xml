@@ -74,6 +74,11 @@
                 <artifactId>converter-gson</artifactId>
                 <version>${retrofit.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>${gson.version}</version>
+            </dependency>
             <!-- internal -->
             <dependency><groupId>com.heisenberg</groupId><artifactId>quant-common</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>com.heisenberg</groupId><artifactId>quant-domain</artifactId><version>${project.version}</version></dependency>
@@ -90,6 +95,8 @@
 
     <dependencies>
         <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>${lombok.version}</version><scope>provided</scope></dependency>
+        <!-- Spring Boot starter 全局提供：spring-context + slf4j-api + jakarta.annotation + spring-tx -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency>
         <dependency><groupId>cn.hutool</groupId><artifactId>hutool-all</artifactId><version>${hutool.version}</version></dependency>
         <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>${guava.version}</version></dependency>
     </dependencies>

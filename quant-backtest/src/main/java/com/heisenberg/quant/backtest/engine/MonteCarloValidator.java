@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -41,13 +42,16 @@ public class MonteCarloValidator {
      * @return       三项指标：均值 / 95% 置信区间 / p 值
      */
     public McResult validate(List<DailyBar> bars, List<LocalDate> dates, StrategyConfig config) {
+        if (bars == null || bars.isEmpty()) {
+            return new McResult(0, 0, 0, 1, 0);
+        }
         // 策略真实年化
         double strategyAnn = annualReturnOf(bars, dates, config);
 
         // 1. 提取日收益率
         double[] dailyReturns = dailyReturns(bars);
         if (dailyReturns.length == 0) {
-            return new McResult(0, 0, 0, 1);
+            return new McResult(0, 0, 0, 1, 0);
         }
 
         // 2. Bootstrap 重采样
@@ -91,7 +95,7 @@ public class MonteCarloValidator {
         int n = 0;
         for (double b : buyPerturb) {
             for (double s : stopPerturb) {
-                StrategyConfig cfg = cloneWith(base, s);
+                StrategyConfig cfg = cloneWith(base, b, s);
                 sum += annualReturnOf(bars, dates, cfg);
                 n++;
             }
@@ -99,9 +103,10 @@ public class MonteCarloValidator {
         return n == 0 ? 0 : sum / n;
     }
 
-    private StrategyConfig cloneWith(StrategyConfig base, double stopLoss) {
+    private StrategyConfig cloneWith(StrategyConfig base, double buyThreshold, double stopLoss) {
         StrategyConfig cfg = StrategyConfig.defaults();
         cfg.setInitialCapital(base.getInitialCapital());
+        cfg.setBuyThreshold(buyThreshold);
         cfg.setStopLoss(stopLoss);
         return cfg;
     }

@@ -7,5 +7,7 @@
     <artifactId>quant-strategy</artifactId>
     <dependencies>
         <dependency><groupId>com.heisenberg</groupId><artifactId>quant-factor</artifactId></dependency>
+        <dependency><groupId>com.heisenberg</groupId><artifactId>quant-dao</artifactId></dependency>
+        <dependency><groupId>com.heisenberg</groupId><artifactId>quant-data</artifactId></dependency>
     </dependencies>
 </project>

@@ -26,7 +26,7 @@ public class Tick {
     private BigDecimal ask1, ask2, ask3, ask4, ask5;
     private BigDecimal bid1, bid2, bid3, bid4, bid5;
     private Long askVol1, askVol2, askVol3, askVol4, askVol5;
-    private Long bidVol1, bidVol2, bidVol3, bidVol4, bidVol5();
+    private Long bidVol1, bidVol2, bidVol3, bidVol4, bidVol5;
 
     /** 加权平均卖价。*/
     public double weightedAsk() {

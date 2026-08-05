@@ -22,7 +22,7 @@ public class MultiAccountManager {
 
     private static final Logger log = LoggerFactory.getLogger(MultiAccountManager.class);
 
-    private final Map<String, TradingAccount> accounts = new LinkedHashMap<>();
+    private final Map<String, TradingAccount> accounts = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * 创建账户。

@@ -25,6 +25,10 @@ public class StrategyConfig {
     private double slippageRate;
     private BigDecimal initialCapital;
 
+    // 策略阈值（可覆盖 QuantConst 默认值）
+    private double buyThreshold;
+    private double sellThreshold;
+
     // 因子权重
     private double wTrend;
     private double wMomentum;
@@ -47,6 +51,8 @@ public class StrategyConfig {
                 .stampTaxRate(QuantConst.DEFAULT_STAMP_TAX_RATE)
                 .slippageRate(QuantConst.DEFAULT_SLIPPAGE_RATE)
                 .initialCapital(BigDecimal.valueOf(1_000_000))
+                .buyThreshold(QuantConst.BUY_THRESHOLD)
+                .sellThreshold(QuantConst.SELL_THRESHOLD)
                 .wTrend(QuantConst.W_TREND)
                 .wMomentum(QuantConst.W_MOMENTUM)
                 .wVolatility(QuantConst.W_VOLATILITY)

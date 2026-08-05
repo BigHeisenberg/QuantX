@@ -21,6 +21,7 @@ import java.util.Map;
 public class Account {
     private BigDecimal cash;
     private BigDecimal initialCapital;
+    @Builder.Default
     private Map<String, Position> positions = new HashMap<>();
 
     @Data

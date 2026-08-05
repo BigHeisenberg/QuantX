@@ -1,20 +1,18 @@
-package com.heisenberg.quant.data.service;
+package com.heisenberg.quant.strategy.signal;
 
 import com.heisenberg.quant.dao.entity.StockDO;
 import com.heisenberg.quant.dao.mapper.StockMapper;
+import com.heisenberg.quant.data.service.MarketDataService;
 import com.heisenberg.quant.domain.model.DailyBar;
 import com.heisenberg.quant.domain.model.FactorRow;
 import com.heisenberg.quant.domain.model.Signal;
 import com.heisenberg.quant.factor.engine.FactorEngine;
 import com.heisenberg.quant.factor.engine.FactorPersistenceService;
-import com.heisenberg.quant.strategy.signal.MultiFactorStrategy;
-import com.heisenberg.quant.strategy.signal.SignalPersistenceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**

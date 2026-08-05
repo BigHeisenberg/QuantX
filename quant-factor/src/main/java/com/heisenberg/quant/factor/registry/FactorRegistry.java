@@ -22,7 +22,7 @@ public class FactorRegistry {
 
     private static final Logger log = LoggerFactory.getLogger(FactorRegistry.class);
 
-    private final Map<String, FactorMetadata> registry = new LinkedHashMap<>();
+    private final Map<String, FactorMetadata> registry = new java.util.concurrent.ConcurrentHashMap<>();
 
     public FactorRegistry() {
         registerDefaults();

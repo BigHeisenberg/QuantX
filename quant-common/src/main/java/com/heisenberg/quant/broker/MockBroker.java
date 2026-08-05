@@ -41,7 +41,6 @@ public class MockBroker implements Broker {
         priceMap.put(symbol, price);
     }
 
-    @Override
     public synchronized String orderId() {
         return "MOCK-" + orderSeq.incrementAndGet();
     }

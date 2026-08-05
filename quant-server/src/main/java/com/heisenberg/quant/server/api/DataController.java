@@ -2,8 +2,8 @@ package com.heisenberg.quant.server.api;
 
 import com.heisenberg.quant.data.service.AdjFactorService;
 import com.heisenberg.quant.data.service.DataBatchService;
-import com.heisenberg.quant.data.service.FactorSignalService;
 import com.heisenberg.quant.data.service.UniverseService;
+import com.heisenberg.quant.strategy.signal.FactorSignalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;

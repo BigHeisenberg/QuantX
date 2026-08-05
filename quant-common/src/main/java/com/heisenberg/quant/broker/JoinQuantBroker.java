@@ -128,6 +128,12 @@ public class JoinQuantBroker implements Broker {
     }
 
     public void disconnect() {
+        if (stdin != null) {
+            try { stdin.close(); } catch (Exception ignored) {}
+        }
+        if (stdout != null) {
+            try { stdout.close(); } catch (Exception ignored) {}
+        }
         if (process != null && process.isAlive()) {
             try { process.destroy(); } catch (Exception ignored) {}
         }

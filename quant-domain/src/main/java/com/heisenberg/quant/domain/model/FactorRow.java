@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 单只股票在某一交易日的全部因子值。
@@ -16,7 +17,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class FactorRow {
     private String symbol;
-    private String tradeDate;
+    private LocalDate tradeDate;
 
     // 价格代理（收盘价），方便策略直接引用
     private BigDecimal close;

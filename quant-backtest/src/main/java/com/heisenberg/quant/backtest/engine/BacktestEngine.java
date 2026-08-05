@@ -216,7 +216,7 @@ public class BacktestEngine {
         }
         result.setMaxDrawdown(maxDd.abs());
 
-        result.setOrdersCount(orders.size());
+        result.setTotalTrades(orders.size());
         return result;
     }
 
