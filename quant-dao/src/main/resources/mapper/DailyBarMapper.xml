@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.heisenberg.quant.dao.mapper.DailyBarMapper">
+
+    <resultMap id="baseMap" type="com.heisenberg.quant.dao.entity.DailyBarDO">
+        <id column="id" property="id"/>
+        <result column="symbol" property="symbol"/>
+        <result column="trade_date" property="tradeDate"/>
+        <result column="open" property="open"/>
+        <result column="high" property="high"/>
+        <result column="low" property="low"/>
+        <result column="close" property="close"/>
+        <result column="volume" property="volume"/>
+        <result column="amount" property="amount"/>
+        <result column="pct_chg" property="pctChg"/>
+        <result column="adj_factor" property="adjFactor"/>
+    </resultMap>
+
+    <select id="selectRange" resultMap="baseMap">
+        SELECT * FROM t_daily_bar
+        WHERE symbol = #{symbol}
+          AND trade_date BETWEEN #{start} AND #{end}
+        ORDER BY trade_date ASC
+    </select>
+
+    <select id="selectByDate" resultMap="baseMap">
+        SELECT b.* FROM t_daily_bar b
+        JOIN t_stock s ON b.symbol = s.symbol
+        WHERE b.trade_date = #{tradeDate}
+        ORDER BY b.symbol
+    </select>
+</mapper>

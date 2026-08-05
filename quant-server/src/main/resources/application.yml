@@ -1,0 +1,58 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: quant-server
+  datasource:
+    url: jdbc:mysql://localhost:3306/quant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+# Tushare 配置（请替换为真实 token）
+tushare:
+  token: YOUR_TUSHARE_TOKEN
+  api-url: http://api.tushare.pro
+  request-interval-ms: 1500   # 免费用户限流，默认 1.5s/次
+
+# 策略参数
+strategy:
+  universe: hs300
+  initial-capital: 1000000
+  rebalance: 5
+
+# 报告输出目录
+quant:
+  report-dir: ./reports
+
+# 机器学习因子
+ml:
+  python-path: python
+  script: ml_factor_xgboost.py
+  work-dir: ./ml-work
+
+# 实时行情
+realtime:
+  symbols: 600519,000858,300750,601318,600036
+
+# 券商通道：mock（模拟盘） / qmt（miniQMT 实盘） / joinquant（掘金量化）
+broker:
+  type: mock
+  mock:
+    initial-cash: 1000000
+  qmt:
+    python-path: python
+    script: broker_qmt_bridge.py
+  joinquant:
+    python-path: python
+    script: broker_jm_bridge.py
+
+logging:
+  level:
+    com.heisenberg.quant: INFO

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.heisenberg</groupId><artifactId>quant-parent</artifactId><version>1.0.0</version>
+    </parent>
+    <artifactId>quant-backtest</artifactId>
+    <dependencies>
+        <dependency><groupId>com.heisenberg</groupId><artifactId>quant-risk</artifactId></dependency>
+        <dependency><groupId>com.heisenberg</groupId><artifactId>quant-strategy</artifactId></dependency>
+    </dependencies>
+</project>

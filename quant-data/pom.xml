@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.heisenberg</groupId><artifactId>quant-parent</artifactId><version>1.0.0</version>
+    </parent>
+    <artifactId>quant-data</artifactId>
+    <dependencies>
+        <dependency><groupId>com.heisenberg</groupId><artifactId>quant-dao</artifactId></dependency>
+        <dependency><groupId>com.squareup.okhttp3</groupId><artifactId>okhttp</artifactId></dependency>
+        <dependency><groupId>com.squareup.retrofit2</groupId><artifactId>retrofit</artifactId></dependency>
+        <dependency><groupId>com.squareup.retrofit2</groupId><artifactId>converter-gson</artifactId></dependency>
+        <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId></dependency>
+    </dependencies>
+</project>

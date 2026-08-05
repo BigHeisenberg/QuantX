@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.heisenberg.quant.dao.mapper.StockMapper">
+
+    <select id="selectByIndex" resultType="com.heisenberg.quant.dao.entity.StockDO">
+        SELECT * FROM t_stock
+        WHERE status = 1
+        <choose>
+            <when test="indexCode != null and indexCode != 'all'">
+                AND index_code = #{indexCode}
+            </when>
+        </choose>
+        ORDER BY symbol
+    </select>
+</mapper>
