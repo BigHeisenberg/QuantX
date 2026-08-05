@@ -11,6 +11,9 @@ import com.heisenberg.quant.dao.mapper.DailyBarMapper;
 import com.heisenberg.quant.domain.model.BacktestResult;
 import com.heisenberg.quant.domain.model.DailyBar;
 import com.heisenberg.quant.domain.model.StrategyConfig;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +27,7 @@ import java.util.stream.Collectors;
 /**
  * 过拟合检验 + 实盘 API。
  */
+@Tag(name = "过拟合检验", description = "Walk-Forward 滚动窗口检验、蒙特卡洛模拟、实盘/模拟盘下单与查询")
 @RestController
 @RequestMapping("/api")
 public class ValidationController {
@@ -38,11 +42,12 @@ public class ValidationController {
      * Walk-Forward 滚动窗口过拟合检验。
      * POST /api/validate/walk-forward?symbol=600519&start=2020-01-01&end=2024-12-31
      */
+    @Operation(summary = "Walk-Forward 滚动窗口过拟合检验", description = "通过滚动窗口方式对策略进行过拟合检验，输出回测结果")
     @PostMapping("/validate/walk-forward")
     public BacktestResult walkForward(
-            @RequestParam String symbol,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
+            @Parameter(description = "标的代码，如 600519") @RequestParam String symbol,
+            @Parameter(description = "起始日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
         List<DailyBar> bars = loadBars(symbol, start, end);
         WalkForwardEngine engine = WalkForwardEngine.defaults();
         return engine.run(symbol, bars, StrategyConfig.defaults());
@@ -52,11 +57,12 @@ public class ValidationController {
      * 蒙特卡洛检验。
      * POST /api/validate/monte-carlo?symbol=600519&start=2020-01-01&end=2024-12-31
      */
+    @Operation(summary = "蒙特卡洛检验", description = "基于蒙特卡洛模拟计算收益分布、置信区间、p 值与参数稳健性")
     @PostMapping("/validate/monte-carlo")
     public Map<String, Object> monteCarlo(
-            @RequestParam String symbol,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
+            @Parameter(description = "标的代码，如 600519") @RequestParam String symbol,
+            @Parameter(description = "起始日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
         List<DailyBar> bars = loadBars(symbol, start, end);
         List<LocalDate> dates = bars.stream().map(DailyBar::getTradeDate).toList();
         MonteCarloValidator mc = MonteCarloValidator.defaults();
@@ -74,11 +80,12 @@ public class ValidationController {
      * 实盘 / 模拟盘 下单。
      * POST /api/broker/order?symbol=600519&action=BUY&volume=100
      */
+    @Operation(summary = "实盘/模拟盘下单", description = "提交买入或卖出委托")
     @PostMapping("/broker/order")
     public Map<String, Object> order(
-            @RequestParam String symbol,
-            @RequestParam String action,
-            @RequestParam int volume) {
+            @Parameter(description = "标的代码，如 600519") @RequestParam String symbol,
+            @Parameter(description = "交易动作，BUY 或 SELL") @RequestParam String action,
+            @Parameter(description = "交易数量（股）") @RequestParam int volume) {
         OrderRequest req = OrderRequest.builder()
                 .symbol(symbol)
                 .action(OrderRequest.Action.valueOf(action.toUpperCase()))
@@ -93,6 +100,7 @@ public class ValidationController {
      * 查询账户。
      * GET /api/broker/account
      */
+    @Operation(summary = "查询账户", description = "查询当前账户资金快照")
     @GetMapping("/broker/account")
     public AccountSnapshot account() {
         return broker.queryAccount();
@@ -102,8 +110,9 @@ public class ValidationController {
      * 查询持仓。
      * GET /api/broker/position?symbol=600519
      */
+    @Operation(summary = "查询持仓", description = "查询指定标的的持仓快照")
     @GetMapping("/broker/position")
-    public PositionSnapshot position(@RequestParam String symbol) {
+    public PositionSnapshot position(@Parameter(description = "标的代码，如 600519") @RequestParam String symbol) {
         return broker.queryPosition(symbol);
     }
 

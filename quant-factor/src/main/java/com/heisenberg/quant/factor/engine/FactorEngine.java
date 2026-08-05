@@ -76,12 +76,17 @@ public final class FactorEngine {
         double[] bandwidth = new double[n];
         double[] volRatio = new double[n];
         for (int i = 0; i < n; i++) {
-            if (!Double.isNaN(boll.upper()[i]) && !Double.isNaN(boll.mid()[i]) && boll.mid()[i] != 0) {
-                bandwidth[i] = (boll.upper()[i] - boll.lower()[i]) / boll.mid()[i];
+            // 带宽 = (upper - lower) / mid，要求三者均有效且 mid != 0
+            double bollUpper = boll.upper()[i];
+            double bollMid = boll.mid()[i];
+            double bollLower = boll.lower()[i];
+            if (bollUpper > 0 && bollMid > 0 && bollLower > 0) {
+                bandwidth[i] = (bollUpper - bollLower) / bollMid;
             } else {
                 bandwidth[i] = Double.NaN;
             }
-            if (!Double.isNaN(volMa20[i]) && volMa20[i] != 0) {
+            // 量比 = 当日量 / 20 日均量，要求均量 > 0
+            if (volMa20[i] > 0) {
                 volRatio[i] = volume[i] / volMa20[i];
             } else {
                 volRatio[i] = Double.NaN;

@@ -25,6 +25,7 @@
 - [数据规范](#数据规范)
 - [快速开始](#快速开始)
 - [部署指南](#部署指南)
+- [测试用例](#测试用例)
 - [API 文档](#api-文档)
 - [策略配置](#策略配置)
 - [风控体系](#风控体系)
@@ -413,6 +414,110 @@ volumes:
 
 ```bash
 pip install xgboost pandas numpy transformers
+```
+
+---
+
+## 测试用例
+
+### 运行测试
+
+```bash
+# 运行全部测试
+mvn test
+
+# 运行指定模块测试
+mvn test -pl quant-factor
+mvn test -pl quant-risk
+mvn test -pl quant-backtest
+
+# 英文输出（避免乱码）
+mvn test -Duser-language=en
+```
+
+### 测试覆盖总览
+
+| 指标 | 数量 |
+|---|---|
+| 测试文件 | 11 个 |
+| 测试方法 | 105 个 |
+| 覆盖模块 | 6 个（factor / strategy / backtest / risk / report / portfolio）|
+
+### 各模块测试详情
+
+#### quant-factor（因子工程）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `FactorEngineTest` | 12 | MA/MACD/RSI/BOLL/KDJ 计算正确性、输出长度一致性、空输入、公式验证（带宽/量比/MACD/KDJ）|
+| `FactorRegistryTest` | 14 | 注册/查询/列出、IC 统计更新、IC 衰减分析（半衰期）、因子去重、推荐排序、健康评分（A/B/C/D）、`isUsable()` |
+| `FactorNeutralizerTest` | — | 行业中性、市值中性、双中性（BOTH 模式）|
+
+#### quant-strategy（策略引擎）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `FactorScorerTest` | — | 多因子打分逻辑、阈值触发 |
+| `MultiFactorStrategyTest` | — | 信号生成（BUY/SELL/HOLD）、候选排序 |
+
+#### quant-backtest（回测引擎）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `BacktestEngineTest` | 6 | 净值序列生成、引擎正常运行、MonteCarlo p 值/置信区间、Walk-Forward OOS 指标 |
+
+#### quant-risk（风控）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `RiskManagerTest` | 11 | 固定止损（-8%）、移动止盈（浮盈 20% 后回撤 10%）、时间止损（20 日）、单股/行业仓位限制、整手 |
+| `RealtimeRiskEngineTest` | 10 | 回撤熔断（5%）、单日亏损熔断（3%）、价格跳空（10%）、成交量异常（5 倍）、仓位限制、监听器 |
+
+#### quant-report（报告与组合）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `PortfolioReportTest` | 10 | 最小方差/风险平价/风险预算/最大分散化组合优化、Barra 风险分解（因子风险+特异性风险）、线性方程组求解 |
+| `ReportMetricsTest` | 7 | 夏普比率（正/负/零）、卡尔玛比率、胜率公式、空输入保护 |
+
+#### quant-portfolio（账户）
+
+| 测试文件 | 测试数 | 覆盖内容 |
+|---|---|---|
+| `AccountTest` | 7 | 买入/卖出/清仓、equity 计算、多次买入均价、positions 默认非 null |
+
+### 测试数据构造
+
+测试使用**固定种子（seed=42）**的随机游走生成模拟日线，保证可重复：
+
+```java
+// 生成 n 个交易日模拟数据（随机游走）
+private List<DailyBar> generateBars(int n) {
+    Random rng = new Random(42L);  // 固定种子
+    double close = 100.0;
+    // ... 每日收益率 ~ N(0, 0.02)
+}
+
+// 带趋势的模拟数据
+private List<DailyBar> generateTrendingBars(int n, double drift) {
+    // 每日收益率 ~ N(drift, 0.02)
+}
+```
+
+### 关键断言示例
+
+```java
+// 因子计算正确性
+assertThat(last.getMacdHist().doubleValue())
+    .isCloseTo(diff - dea, within(0.0001));
+
+// 风控触发条件
+assertThat(riskManager.shouldForceSell(pos, BigDecimal.valueOf(91), 5))
+    .isTrue();  // 亏损 9% > 8% 止损线
+
+// 组合优化权重和为 1
+double sum = Arrays.stream(weights).sum();
+assertThat(sum).isCloseTo(1.0, within(0.0001));
 ```
 
 ---

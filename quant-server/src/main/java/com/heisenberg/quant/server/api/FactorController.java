@@ -8,6 +8,9 @@ import com.heisenberg.quant.domain.model.DailyBar;
 import com.heisenberg.quant.factor.engine.FactorEngine;
 import com.heisenberg.quant.factor.engine.FactorNeutralizer;
 import com.heisenberg.quant.report.FactorAnalysis;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +23,7 @@ import java.util.stream.Collectors;
 /**
  * 因子分析 / 中性化 API。
  */
+@Tag(name = "因子分析", description = "因子 IC/IR 分析、因子中性化处理")
 @RestController
 @RequestMapping("/api/factor")
 public class FactorController {
@@ -35,13 +39,14 @@ public class FactorController {
      *
      * POST /api/factor/ic?indexCode=hs300&factor=rsi6&forwardDays=5&start=2020-01-01&end=2024-12-31
      */
+    @Operation(summary = "IC/IR 分析", description = "计算指定因子与未来 N 日收益的秩相关（IC），并汇总 IC 均值、标准差、IR、t 统计量与评级")
     @PostMapping("/ic")
     public Map<String, Object> icAnalysis(
-            @RequestParam(defaultValue = "hs300") String indexCode,
-            @RequestParam String factor,
-            @RequestParam(defaultValue = "5") int forwardDays,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
+            @Parameter(description = "指数代码，如 hs300；all 表示全市场") @RequestParam(defaultValue = "hs300") String indexCode,
+            @Parameter(description = "因子名称，如 rsi6、ma20") @RequestParam String factor,
+            @Parameter(description = "未来收益回看天数") @RequestParam(defaultValue = "5") int forwardDays,
+            @Parameter(description = "起始日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
 
         // 1. 标的池
         List<StockDO> stocks = "all".equals(indexCode)
@@ -103,10 +108,11 @@ public class FactorController {
      *
      * POST /api/factor/neutralize?tradeDate=2024-12-31&mode=BOTH
      */
+    @Operation(summary = "因子中性化", description = "对某日全市场因子做行业 / 市值中性化，返回中性化前后对比结果")
     @PostMapping("/neutralize")
     public Map<String, Object> neutralize(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tradeDate,
-            @RequestParam(defaultValue = "INDUSTRY") String mode) {
+            @Parameter(description = "交易日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tradeDate,
+            @Parameter(description = "中性化模式：INDUSTRY / CAPITAL / BOTH") @RequestParam(defaultValue = "INDUSTRY") String mode) {
         // 简化演示：取当日有日线的股票
         List<DailyBarDO> rows = dailyBarMapper.selectByDate(tradeDate);
         if (rows.isEmpty()) return Map.of("code", 1, "message", "当日无数据");

@@ -10,6 +10,9 @@ import com.heisenberg.quant.dao.mapper.StockMapper;
 import com.heisenberg.quant.domain.model.*;
 import com.heisenberg.quant.report.HtmlReportGenerator;
 import com.heisenberg.quant.report.ReportMetrics;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -24,6 +27,7 @@ import java.util.stream.Collectors;
 /**
  * 回测 / 报告 API。
  */
+@Tag(name = "回测报告", description = "策略回测、HTML 报告生成")
 @RestController
 @RequestMapping("/api")
 public class BacktestController {
@@ -41,11 +45,12 @@ public class BacktestController {
      * 触发一次回测。
      * POST /api/backtest?start=2020-01-01&end=2024-12-31&universe=hs300
      */
+    @Operation(summary = "执行策略回测", description = "对指定标的池和区间执行多因子策略回测，返回年化收益/最大回撤/夏普等指标")
     @PostMapping("/backtest")
     public BacktestResult backtest(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
-            @RequestParam(defaultValue = "hs300") String universe) {
+            @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
+            @Parameter(description = "标的池（hs300/zz500/zz1000/all）") @RequestParam(defaultValue = "hs300") String universe) {
 
         StrategyConfig config = StrategyConfig.defaults();
         config.setUniverse(universe);
@@ -95,11 +100,12 @@ public class BacktestController {
      * 回测并生成 HTML 报告。
      * POST /api/backtest/report?start=2020-01-01&end=2024-12-31&universe=hs300
      */
+    @Operation(summary = "回测并生成 HTML 报告", description = "执行回测后生成包含净值曲线/回撤/月度热力图的 HTML 报告")
     @PostMapping("/backtest/report")
     public Map<String, Object> backtestAndReport(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
-            @RequestParam(defaultValue = "hs300") String universe) {
+            @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
+            @Parameter(description = "标的池（hs300/zz500/zz1000/all）") @RequestParam(defaultValue = "hs300") String universe) {
 
         // 复用回测逻辑
         BacktestResult result = backtest(start, end, universe);
