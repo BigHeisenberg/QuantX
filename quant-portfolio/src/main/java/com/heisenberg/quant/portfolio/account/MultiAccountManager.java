@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -66,7 +67,7 @@ public class MultiAccountManager {
         Map<String, BigDecimal> allocation = new LinkedHashMap<>();
         for (Map.Entry<String, Double> e : ratios.entrySet()) {
             BigDecimal amount = totalAmount.multiply(BigDecimal.valueOf(e.getValue()))
-                    .setScale(2, BigDecimal.ROUND_HALF_UP);
+                    .setScale(2, RoundingMode.HALF_UP);
             allocation.put(e.getKey(), amount);
             TradingAccount acc = accounts.get(e.getKey());
             if (acc != null) {

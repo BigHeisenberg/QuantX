@@ -26,8 +26,8 @@ public class DataBatchService {
     private final StockMapper stockMapper;
     private final MarketDataService marketDataService;
 
-    /** 请求间隔毫秒（默认 1500ms ≈ 40 次/分钟，留余量）。*/
-    @Value("${tushare.request-interval-ms:1500}")
+    /** 请求间隔毫秒（默认 2000ms，东方财富限流 QPS <= 2）。*/
+    @Value("${eastmoney.request-interval-ms:2000}")
     private long intervalMs;
 
     public DataBatchService(StockMapper stockMapper, MarketDataService marketDataService) {

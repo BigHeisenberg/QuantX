@@ -60,7 +60,7 @@ public class DataController {
     @PostMapping("/sync-index")
     public Map<String, Object> syncIndex(
             @Parameter(description = "指数代码") @RequestParam String indexCode,
-            @Parameter(description = "Tushare 指数代码") @RequestParam String tsCode) {
+            @Parameter(description = "指数代码（如 399300.SZ）") @RequestParam String tsCode) {
         int n = universeService.syncIndexWeight(indexCode, tsCode);
         return Map.of("code", 0, "message", "ok", "count", n);
     }

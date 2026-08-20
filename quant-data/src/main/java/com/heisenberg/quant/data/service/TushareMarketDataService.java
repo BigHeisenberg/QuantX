@@ -17,15 +17,12 @@ import java.time.LocalDate;
 import java.util.*;
 
 /**
- * Tushare Pro 真实 HTTP 接入实现。
+ * Tushare Pro 数据源实现。
  *
- * 字段映射（daily 接口）：
- *   ts_code -> symbol（去掉 .SH/.SZ）；trade_date -> yyyyMMdd；
- *   open/high/low/close/vol/amount/pct_chg
- *
- * 限流：免费用户约 5 次/分钟，批量拉取时请在外层控制 QPS <= 1。
+ * @deprecated 已替换为东方财富数据源 {@link EastMoneyMarketDataService}。
+ *             保留此类用于对比验证，可通过配置 {@code datasource.type=tushare} 启用。
  */
-@Service
+@Deprecated
 public class TushareMarketDataService implements MarketDataService {
 
     private static final Logger log = LoggerFactory.getLogger(TushareMarketDataService.class);
