@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 行情数据服务：从 Tushare / AKShare 拉日线并落库。
+ * 行情数据服务：从东方财富拉日线并落库。
  */
 public interface MarketDataService {
 

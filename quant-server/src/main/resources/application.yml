@@ -1,11 +1,19 @@
 server:
   port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 spring:
   application:
     name: quant-server
+  output:
+    ansi:
+      enabled: always
   datasource:
-    url: jdbc:mysql://localhost:3306/quant?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://192.168.1.1:3308/quant?useTimezone=true&serverTimezone=GMT%2B8&useSSL=false&useUnicode=true&characterEncoding=utf8&rewriteBatchedStatements=true&autoReconnect=true&failOverReadOnly=false&maxReconnects=20
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -15,11 +23,22 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
 
-# Tushare 配置（请替换为真实 token）
+# 数据源配置：eastmoney（默认） / tushare
+datasource:
+  type: eastmoney
+  request-interval-ms: 2000   # 东方财富限流，默认 2s/次
+
+# 东方财富配置（默认数据源，无需 token）
+eastmoney:
+  enabled: true
+  request-interval-ms: 2000   # QPS <= 2，避免被封 IP
+
+# Tushare 配置（备用，需注册 token）
 tushare:
-  token: YOUR_TUSHARE_TOKEN
+  enabled: false
+  token: 'your_tushare_token'
   api-url: http://api.tushare.pro
-  request-interval-ms: 1500   # 免费用户限流，默认 1.5s/次
+  request-interval-ms: 1500
 
 # 策略参数
 strategy:

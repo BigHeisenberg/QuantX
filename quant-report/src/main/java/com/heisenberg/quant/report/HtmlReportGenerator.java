@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
@@ -149,7 +150,7 @@ public class HtmlReportGenerator {
         for (BtNav n : navs) {
             if (n.getNav().compareTo(peak) > 0) peak = n.getNav();
             BigDecimal dd = peak.compareTo(BigDecimal.ZERO) == 0 ? BigDecimal.ZERO
-                    : n.getNav().subtract(peak).divide(peak, 6, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+                    : n.getNav().subtract(peak).divide(peak, 6, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
             sb.append(dd.toPlainString()).append(',');
         }
         return sb.toString();
@@ -169,7 +170,7 @@ public class HtmlReportGenerator {
         for (String k : first.keySet()) {
             BigDecimal f = first.get(k), l = last.get(k);
             BigDecimal ret = f.compareTo(BigDecimal.ZERO) == 0 ? BigDecimal.ZERO
-                    : l.subtract(f).divide(f, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+                    : l.subtract(f).divide(f, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
             double alpha = Math.min(1, Math.abs(ret.doubleValue()) / 10.0);
             String rgba = ret.doubleValue() >= 0
                     ? "rgba(231,76,60," + alpha + ")"
@@ -198,10 +199,10 @@ public class HtmlReportGenerator {
     }
 
     private String pct(BigDecimal v) {
-        return v == null ? "-" : v.multiply(BigDecimal.valueOf(100)).setScale(2, BigDecimal.ROUND_HALF_UP).toPlainString() + "%%";
+        return v == null ? "-" : v.multiply(BigDecimal.valueOf(100)).setScale(2, RoundingMode.HALF_UP).toPlainString() + "%%";
     }
     private String num(BigDecimal v) {
-        return v == null ? "-" : v.setScale(4, BigDecimal.ROUND_HALF_UP).toPlainString();
+        return v == null ? "-" : v.setScale(4, RoundingMode.HALF_UP).toPlainString();
     }
     private String money(BigDecimal v) {
         return v == null ? "-" : String.format("%,.2f", v);

@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -66,10 +67,10 @@ public class MockTickSource implements TickSource {
                 Tick tick = Tick.builder()
                         .symbol(sym)
                         .time(LocalDateTime.now())
-                        .lastPrice(BigDecimal.valueOf(price).setScale(2, BigDecimal.ROUND_HALF_UP))
+                        .lastPrice(BigDecimal.valueOf(price).setScale(2, RoundingMode.HALF_UP))
                         .volume((long) (100 + rnd.nextInt(5000)))
-                        .bid1(BigDecimal.valueOf(price - 0.01).setScale(2, BigDecimal.ROUND_HALF_UP))
-                        .ask1(BigDecimal.valueOf(price + 0.01).setScale(2, BigDecimal.ROUND_HALF_UP))
+                        .bid1(BigDecimal.valueOf(price - 0.01).setScale(2, RoundingMode.HALF_UP))
+                        .ask1(BigDecimal.valueOf(price + 0.01).setScale(2, RoundingMode.HALF_UP))
                         .bidVol1((long) (500 + rnd.nextInt(2000)))
                         .askVol1((long) (500 + rnd.nextInt(2000)))
                         .build();
